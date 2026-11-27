@@ -1,4 +1,4 @@
-import { createCheckbox, createForm, createList, createTitle, getElement } from "./components/dom";
+import { createCheckbox, createForm, createList, createRecipeItem, createTitle, getElement } from "./components/dom";
 import { initialRecipes } from "./services/recipes";
 import type { AppState } from "./types/recipe";
 
@@ -14,9 +14,28 @@ const list = createList();
 
 app.append(title, form, checkbox, textCegetarian, resume, list);
 
-/*let state: AppState = {
+let state: AppState = {
   recipes: initialRecipes,
-  onlyVegetarian = false,
-};*/
+  onlyVegetarian: false,
+};
+
+function render(): void {
+  checkbox.checked = state.onlyVegetarian;
+
+  const visible = state.onlyVegetarian ? state.recipes.filter((r) => r.vegetarian) : state.recipes;
+
+  const items = visible.map((r) => createRecipeItem(r, console.log));
+  list.replaceChildren(...items);
+
+  if (visible.length === 0) {
+    resume.textContent = "0 recetas";
+    return;
+  }
+
+  const totalMinutes = visible.reduce((sum, r) => sum + r.minutes, 0);
+  const average = Math.round(totalMinutes / visible.length);
+  resume.textContent = `${visible.length} recetas · tiempo medio: ${average} min`;
+}
+render()
 
 
